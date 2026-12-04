@@ -6,6 +6,7 @@ signal daily_chosen
 
 
 func _ready() -> void:
+	Game.fit_safe($Scroll/Margin, 56, 64)
 	# logótipo na língua atual (logo_pt.png, logo_en.png...); sem ele, o título em texto
 	var logo := Game.texture_localized("logo")
 	if logo:

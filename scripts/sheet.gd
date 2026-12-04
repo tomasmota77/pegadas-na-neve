@@ -15,6 +15,13 @@ func _ready() -> void:
 			if _dismissable:
 				dismiss())
 	resized.connect(_place)
+	# espaço por baixo dos botões para não ficarem em cima da barra de gestos do iPhone
+	var bottom := Game.safe_insets().y - 36.0
+	if bottom > 0.0:
+		var pad := Control.new()
+		pad.custom_minimum_size.y = bottom
+		pad.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		%Buttons.get_parent().add_child(pad)
 
 
 ## buttons: Array de {text, primary (bool), plain (bool), action (Callable, opcional)}
@@ -88,7 +95,7 @@ func dismiss() -> void:
 func _place() -> void:
 	# o painel encolhe e cresce com o conteúdo, sempre encostado ao fundo
 	var h: float = %Panel.get_combined_minimum_size().y
-	h = minf(h, size.y - 40.0)
+	h = minf(h, size.y - 40.0 - Game.safe_insets().x)
 	%Panel.size = Vector2(size.x, h)
 	%Panel.position = Vector2(0, size.y - h)
 

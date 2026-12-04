@@ -20,6 +20,7 @@ var _dirty := 0.0           # segundos desde a última mudança por guardar (-1 
 
 
 func _ready() -> void:
+	Game.fit_safe($Margin, 44, 40)
 	# contorno branco no título, para se ler bem em qualquer fundo (ex.: o do Nevão)
 	for l in [%LevelLabel, %NameLabel]:
 		l.add_theme_constant_override("outline_size", 12)
@@ -185,7 +186,8 @@ func _refresh() -> void:
 	var left := hints_left()
 	%HintBtn.badge = left
 	# sem dicas: o botão fica ativo se houver um anúncio com prémio pronto
-	%HintBtn.disabled = st.is_solved() or (left <= 0 and not Ads.rewarded_ready())
+	# no telemóvel fica ativo mesmo sem anúncio pronto, para explicar porquê (ex.: sem internet)
+	%HintBtn.disabled = st.is_solved() or (left <= 0 and not Ads.rewarded_ready() and not Ads.supported())
 	%ProgressLabel.text = "%d/%d" % [st.complete_count(), st.animals.size()]
 	%ProgressLabel.add_theme_color_override("font_color", Game.COLORS.ok if st.all_complete() else Game.COLORS.ink)
 	_refresh_sounds()
@@ -264,6 +266,10 @@ func _on_hint() -> void:
 					bonus_hints += 1
 					_on_hint())},
 				{"text": tr("CLOSE"), "plain": true}])
+		else:
+			%Sheet.open(tr("HINT_OFFLINE_TITLE"), tr("HINT_OFFLINE_BODY"), Game.texture("dica"), [
+				{"text": tr("CLOSE"), "primary": true}])
+			Ads.retry_rewarded()
 		return
 	var h := st.hint()
 	if h.kind != "none":

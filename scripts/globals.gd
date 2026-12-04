@@ -425,7 +425,36 @@ func set_sfx(on: bool) -> void:
 
 func vibrate(ms: int) -> void:
 	if progress.vibrate:
-		Input.vibrate_handheld(ms)
+		# no iPhone o motor de vibração é forte: os toques curtos (passos, botões) ficam leves
+		var amp := -1.0
+		if OS.get_name() == "iOS":
+			amp = 0.35 if ms <= 15 else (0.6 if ms <= 40 else 1.0)
+		Input.vibrate_handheld(ms, amp)
+
+
+## Espaço tapado em cima (câmara, ilha, cantos) e em baixo (barra de gestos), em unidades
+## do ecrã do jogo. Os ecrãs somam isto às margens. "--notch" simula um iPhone (testes).
+func safe_insets() -> Vector2:
+	if "--notch" in OS.get_cmdline_user_args():
+		return Vector2(70, 40)
+	if not OS.has_feature("mobile"):
+		return Vector2.ZERO
+	var win := Vector2(DisplayServer.window_get_size())
+	var safe := DisplayServer.get_display_safe_area()
+	if win.y <= 0 or safe.size.y <= 0:
+		return Vector2.ZERO
+	var k := get_tree().root.get_visible_rect().size.y / win.y
+	var top := maxf(0.0, safe.position.y) * k
+	var bottom := maxf(0.0, win.y - safe.end.y) * k
+	return Vector2(top, bottom)
+
+
+## Afasta o conteúdo de uma MarginContainer das zonas tapadas (mantém a margem de base
+## se já for maior).
+func fit_safe(m: MarginContainer, top: int, bottom: int) -> void:
+	var s := safe_insets()
+	m.add_theme_constant_override("margin_top", maxi(top, int(s.x) + 12))
+	m.add_theme_constant_override("margin_bottom", maxi(bottom, int(s.y) + 16))
 
 
 func reset_progress() -> void:

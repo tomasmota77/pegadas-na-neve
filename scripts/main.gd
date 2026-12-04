@@ -90,12 +90,13 @@ func _swap(node: Control) -> void:
 
 
 ## Largura máxima do jogo. Num ecrã largo (browser no computador, tablet deitado)
-## o jogo fica centrado com esta largura, em vez de esticar os botões para os lados.
+## o jogo fica centrado, em vez de esticar os botões para os lados. Num tablet ao alto
+## (iPad: 3:4) usa a largura toda, até 80% da altura.
 const MAX_WIDTH := 760.0
 
 
 func _fit_screen() -> void:
-	var w := minf(size.x, MAX_WIDTH)
+	var w := minf(size.x, maxf(MAX_WIDTH, size.y * 0.8) if size.x <= size.y else MAX_WIDTH)
 	$Screen.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	$Screen.position = Vector2((size.x - w) * 0.5, 0)
 	$Screen.size = Vector2(w, size.y)

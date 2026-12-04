@@ -38,7 +38,8 @@ var _levels_since := 0
 var _last_ad_time := -INF
 var _fullscreen_cb := FullScreenContentCallback.new()
 var _after_ad: Callable = Callable()
-var _showing := ""          # "interstitial" ou "rewarded"
+var _showing := ""
+var _loading_rewarded := false          # "interstitial" ou "rewarded"
 
 
 func _ready() -> void:
@@ -150,6 +151,7 @@ func _on_ad_closed() -> void:
 # ---------- com prémio (dica extra) ----------
 
 func _load_rewarded() -> void:
+	_loading_rewarded = true
 	if _rewarded:
 		_rewarded.destroy()
 		_rewarded = null
@@ -157,9 +159,23 @@ func _load_rewarded() -> void:
 	cb.on_ad_loaded = func(ad: RewardedAd):
 		_rewarded = ad
 		_rewarded.full_screen_content_callback = _fullscreen_cb
+		_loading_rewarded = false
 		rewarded_ready_changed.emit()
-	cb.on_ad_failed_to_load = func(_e): get_tree().create_timer(60.0).timeout.connect(_load_rewarded)
+	cb.on_ad_failed_to_load = func(_e):
+		_loading_rewarded = false
+		get_tree().create_timer(60.0).timeout.connect(retry_rewarded)
 	RewardedAdLoader.new().load(_id("rewarded"), AdRequest.new(), cb)
+
+
+## Plataforma com anúncios (telemóvel).
+func supported() -> bool:
+	return OS.get_name() in ["Android", "iOS"]
+
+
+## O jogador quis um anúncio e não havia: tenta carregar já outra vez (sem esperar o minuto).
+func retry_rewarded() -> void:
+	if enabled and _rewarded == null and not _loading_rewarded:
+		_load_rewarded()
 
 
 func rewarded_ready() -> bool:

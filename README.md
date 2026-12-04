@@ -153,7 +153,7 @@ godot --path . -- --shots                             # capturas para user://sho
 ## Publicar nas lojas
 
 - **Ficha das lojas** (nomes, descrições, palavras-chave e declaração de dados, nas 5 línguas): `docs/loja.md`.
-- **Capturas**: `store/android/` (1080×1920) e `store/iphone/` (1320×2868), geradas com
+- **Capturas**: `store/android/` (1080×1920), `store/iphone/` (1320×2868) e `store/ipad/` (2064×2752), geradas com
   `godot --path . --resolution 1080x1920 -- --shots` (ficam em `user://shots/`).
 - **Gráfico de destaque do Google Play** (1024×500, obrigatório): `store/android/grafico_destaque_<língua>.png`
   (um por língua, com o logótipo traduzido). Refaz com `python tools/feature_graphic.py`;
@@ -161,6 +161,13 @@ godot --path . -- --shots                             # capturas para user://sho
 - **Política de privacidade e termos**: `site/` (português e inglês), publicados no GitHub Pages.
 - **Exportação**: perfis "Android" (AAB, alvo API 36, compilação Gradle) e "iOS" em `export_presets.cfg`.
   No editor: Projeto → Instalar modelo de compilação Android; no iOS preenche o Team ID.
+  O plugin AdMob de iOS descarrega-se sozinho ao abrir o projeto no editor (fica fora do git)
+  e acrescenta o `GADApplicationIdentifier` e os `SKAdNetworkItems` ao Info.plist.
+- **Pedido de rastreio (ATT) no iOS**: é o formulário de consentimento da Google (UMP) que o mostra.
+  No AdMob → Privacidade e mensagens → cria a mensagem "Explicação do IDFA" para iOS
+  (e a do RGPD); sem ela o pedido da Apple nunca aparece.
+- **Zonas tapadas** (câmara, ilha, barra de gestos): `Game.safe_insets()`; testa com
+  `godot --path . -- --shots --notch`.
   O identificador `com.tomasmota.pegadasnaneve` não se pode mudar depois da primeira publicação.
 
 ### Anúncios (AdMob)
